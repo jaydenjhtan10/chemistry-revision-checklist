@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCSE Triple Chemistry (AQA 8462) — Spaced Repetition & Revision Tracker</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              bg: '#09090b',
+              card: '#0f1115',
+              drawer: '#14171d',
+              hover: '#161920',
+              border: '#1f222a',
+              borderHover: '#2e3340',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+
+    /* RAG glowing dots */
+    .rag-dot {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .rag-dot:hover {
+      transform: scale(1.22);
+    }
+    .rag-dot-red-active {
+      background-color: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+      border-color: #fca5a5;
+    }
+    .rag-dot-amber-active {
+      background-color: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      border-color: #fcd34d;
+    }
+    .rag-dot-green-active {
+      background-color: #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+      border-color: #6ee7b7;
+    }
+
+    /* Topic highlight pulse when jumped to from Focus Queue */
+    @keyframes rowHighlight {
+      0% { background-color: rgba(16, 185, 129, 0.16); }
+      100% { background-color: transparent; }
+    }
+    .row-flash {
+      animation: rowHighlight 1.8s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-200">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#09090b]/90 border-b border-[#1f222a]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[#0f1115] border border-[#1f222a] flex items-center justify-center shrink-0 text-emerald-400">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-100 truncate">
+              GCSE Triple Chemistry
+            </h1>
+            <span class="font-mono tabular-nums text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#0f1115] border border-[#1f222a] text-zinc-400 whitespace-nowrap">
+              AQA 8462 • Spaced Repetition
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button
+          id="btn-focus-queue"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 hover:border-emerald-400/50 transition-colors cursor-pointer"
+        >
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Focus Queue</span>
+          <span id="header-due-badge" class="font-mono tabular-nums text-[11px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-200">0</span>
+        </button>
+
+        <button
+          id="btn-toggle-guide"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0f1115] text-zinc-300 border border-[#1f222a] hover:border-[#2e3340] hover:text-zinc-100 transition-colors cursor-pointer"
+          title="Toggle How to Use guide"
+        >
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <span class="hidden sm:inline">How to Use</span>
+        </button>
+
+        <button
+          id="btn-export"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0f1115] text-zinc-300 border border-[#1f222a] hover:border-[#2e3340] hover:text-zinc-100 transition-colors cursor-pointer"
+          title="Export progress as JSON"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <span class="hidden md:inline">Export JSON</span>
+        </button>
+
+        <button
+          id="btn-import"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0f1115] text-zinc-300 border border-[#1f222a] hover:border-[#2e3340] hover:text-zinc-100 transition-colors cursor-pointer"
+          title="Import progress from JSON"
+        >
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <span class="hidden md:inline">Import JSON</span>
+        </button>
+        <input id="file-import-input" type="file" accept=".json,application/json" class="hidden" />
+
+        <button
+          id="btn-reset"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0f1115] text-zinc-400 border border-[#1f222a] hover:border-rose-500/40 hover:text-rose-400 transition-colors cursor-pointer"
+          title="Reset all progress"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+    <!-- Collapsible "How to Use" 3-Card Guide -->
+    <section id="how-to-use-panel" class="hidden">
+      <div class="bg-[#0f1115] border border-[#1f222a] rounded-xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">How to Use This Tracker</h2>
+          </div>
+          <button
+            id="btn-close-guide"
+            type="button"
+            class="text-xs text-zinc-500 hover:text-zinc-300 inline-flex items-center gap-1 cursor-pointer"
+          >
+            <span>Hide</span>
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <!-- Card 1 -->
+          <div class="bg-[#14171d] border border-[#1f222a] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center gap-2 text-zinc-100 font-medium text-xs">
+              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">01</span>
+              <span>Track &amp; Rate Confidence</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Tick off topics as you cover them, or click the <span class="text-rose-400 font-medium">Red</span>, <span class="text-amber-400 font-medium">Amber</span>, or <span class="text-emerald-400 font-medium">Green</span> RAG dots to log a session and schedule your next review.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-[#14171d] border border-[#1f222a] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center gap-2 text-zinc-100 font-medium text-xs">
+              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">02</span>
+              <span>Smart Spaced Intervals</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              <span class="text-rose-400 font-medium">Red</span> resets to <span class="font-mono text-zinc-300">1d</span>. <span class="text-amber-400 font-medium">Amber</span> scales <span class="font-mono text-zinc-300">3d → 1.5×</span>. <span class="text-emerald-400 font-medium">Green</span> climbs the retention ladder: <span class="font-mono text-zinc-300">3d → 7d → 14d → 30d → 60d</span>.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-[#14171d] border border-[#1f222a] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center gap-2 text-zinc-100 font-medium text-xs">
+              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">03</span>
+              <span>Focus Queue &amp; Exam Notes</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Launch <span class="text-emerald-400 font-medium">Focus Queue</span> to drill overdue or weak topics first. Click any row to reveal AQA 8462 examiner tips and log personal mistake notes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview Dashboard Card -->
+    <section class="bg-[#0f1115] border border-[#1f222a] rounded-xl p-4 sm:p-5 space-y-4">
+      <!-- Top Row: Completion Percentage, Fraction, Due Today Badge -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-baseline gap-3.5">
+          <div class="flex items-baseline gap-1.5">
+            <span id="stat-percent" class="font-mono tabular-nums text-3xl sm:text-4xl font-bold tracking-tight text-zinc-100">0%</span>
+            <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Mastery</span>
+          </div>
+          <span class="h-4 w-[1px] bg-[#1f222a]"></span>
+          <span id="stat-fraction" class="font-mono tabular-nums text-xs sm:text-sm text-zinc-400">0 / 40 topics</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button
+            id="btn-due-today-badge"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#14171d] border border-[#1f222a] hover:border-amber-500/40 transition-colors cursor-pointer"
+            title="Filter to topics due today or overdue"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-xs text-zinc-300">Due Today</span>
+            <span id="stat-due-count" class="font-mono tabular-nums text-xs font-semibold text-amber-300">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Horizontal RAG Progress Line -->
+      <div class="space-y-1.5">
+        <div class="w-full h-2 bg-[#14171d] rounded-full overflow-hidden flex border border-[#1f222a]">
+          <div id="bar-green" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          <div id="bar-amber" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+          <div id="bar-red" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+          <div id="bar-new" class="h-full bg-zinc-800/60 transition-all duration-300" style="width: 100%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-zinc-500">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Confident: <span id="legend-green" class="text-zinc-300">0</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Okay: <span id="legend-amber" class="text-zinc-300">0</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Hard: <span id="legend-red" class="text-zinc-300">0</span></span>
+          </div>
+          <span>Unrated: <span id="legend-new" class="text-zinc-400">40</span></span>
+        </div>
+      </div>
+
+      <!-- Status Filter Pills -->
+      <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[#1f222a]" id="filter-pills-container">
+        <button data-filter="all" type="button" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span>All</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="count-all">40</span>
+        </button>
+        <button data-filter="due" type="button" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span>Due</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="count-due">0</span>
+        </button>
+        <button data-filter="red" type="button" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          <span>Red</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="count-red">0</span>
+        </button>
+        <button data-filter="amber" type="button" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span>Amber</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="count-amber">0</span>
+        </button>
+        <button data-filter="green" type="button" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Green</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="count-green">0</span>
+        </button>
+        <button data-filter="new" type="button" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span>New</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="count-new">40</span>
+        </button>
+      </div>
+
+      <!-- Search, Dropdowns & Collapse/Expand All -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+        <!-- Search Input -->
+        <div class="relative sm:col-span-5">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search topics, formulas, tips, or notes..."
+            class="w-full bg-[#14171d] border border-[#1f222a] focus:border-zinc-500 focus:outline-none rounded-lg pl-8 pr-8 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 transition-colors"
+          />
+          <button
+            id="btn-clear-search"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+            title="Clear search"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Grade / Paper Filter -->
+        <div class="sm:col-span-3">
+          <select
+            id="filter-grade-paper"
+            aria-label="Filter by Grade Band or Paper"
+            class="w-full bg-[#14171d] border border-[#1f222a] focus:border-zinc-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 cursor-pointer"
+          >
+            <option value="all">All Grades &amp; Papers</option>
+            <option value="Paper 1">Paper 1 (Topics 1–5)</option>
+            <option value="Paper 2">Paper 2 (Topics 6–10)</option>
+            <option value="G8–9">Grade 8–9 Target</option>
+            <option value="G6–7">Grade 6–7 Target</option>
+            <option value="G4–5">Grade 4–5 Target</option>
+            <option value="G1–3">Grade 1–3 Target</option>
+          </select>
+        </div>
+
+        <!-- Strand Filter -->
+        <div class="sm:col-span-2">
+          <select
+            id="filter-strand"
+            aria-label="Filter by Strand"
+            class="w-full bg-[#14171d] border border-[#1f222a] focus:border-zinc-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 cursor-pointer"
+          >
+            <option value="all">All Strands</option>
+            <option value="1">1. Atomic &amp; Bonding</option>
+            <option value="2">2. Quantitative</option>
+            <option value="3">3. Chemical &amp; Energy</option>
+            <option value="4">4. Rate &amp; Equilibrium</option>
+            <option value="5">5. Organic &amp; Analysis</option>
+            <option value="6">6. Atmosphere &amp; Resources</option>
+          </select>
+        </div>
+
+        <!-- Collapse / Expand All Button -->
+        <div class="sm:col-span-2">
+          <button
+            id="btn-toggle-all-strands"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-1.5 bg-[#14171d] border border-[#1f222a] hover:border-[#2e3340] rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span id="toggle-all-label">Collapse All</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Strands & Topics List Container -->
+    <section id="strands-container" class="space-y-4">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+    <!-- Empty Filter State -->
+    <section id="empty-state" class="hidden bg-[#0f1115] border border-[#1f222a] rounded-xl p-10 text-center space-y-3">
+      <div class="w-10 h-10 rounded-full bg-[#14171d] border border-[#1f222a] flex items-center justify-center mx-auto text-zinc-400">
+        <i data-lucide="filter-x" class="w-5 h-5"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-sm font-medium text-zinc-200">No topics match your active filters</h3>
+        <p class="text-xs text-zinc-500">Try clearing your search query or switching back to "All" topics.</p>
+      </div>
+      <button
+        id="btn-reset-filters"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#14171d] border border-[#1f222a] hover:border-zinc-600 text-zinc-200 transition-colors cursor-pointer"
+      >
+        Clear All Filters
+      </button>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-4 pb-8 text-center text-[11px] text-zinc-500 font-mono">
+      AQA GCSE Chemistry (8462) Triple Science • Local-First Spaced Repetition Engine
+    </footer>
+  </main>
+
+  <!-- Focus Queue Modal -->
+  <div id="focus-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0f1115] border border-[#272b36] rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-[#1f222a] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i>
+          <h2 class="text-sm font-semibold text-zinc-100">Focus Queue</h2>
+          <span id="fq-queue-count" class="font-mono tabular-nums text-[11px] px-2 py-0.5 rounded bg-[#14171d] border border-[#1f222a] text-zinc-400">0 remaining</span>
+        </div>
+        <button id="btn-close-focus" type="button" class="text-zinc-400 hover:text-zinc-100 p-1 rounded-lg hover:bg-[#14171d] transition-colors cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Mode Switcher & Grade/Paper Filter -->
+      <div class="px-5 py-3 bg-[#14171d]/60 border-b border-[#1f222a] flex flex-wrap items-center justify-between gap-2.5">
+        <div class="inline-flex p-0.5 rounded-lg bg-[#09090b] border border-[#1f222a]">
+          <button
+            id="fq-mode-due"
+            type="button"
+            class="px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
+          >
+            Due Queue
+          </button>
+          <button
+            id="fq-mode-weak"
+            type="button"
+            class="px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
+          >
+            Weakest RAG
+          </button>
+        </div>
+
+        <select
+          id="fq-filter-select"
+          aria-label="Focus Queue Grade or Paper Filter"
+          class="bg-[#09090b] border border-[#1f222a] focus:border-zinc-500 focus:outline-none rounded-lg px-2.5 py-1 text-xs text-zinc-200 cursor-pointer"
+        >
+          <option value="all">All Grades &amp; Papers</option>
+          <option value="Paper 1">Paper 1 (Topics 1–5)</option>
+          <option value="Paper 2">Paper 2 (Topics 6–10)</option>
+          <option value="G8–9">Grade 8–9 Target</option>
+          <option value="G6–7">Grade 6–7 Target</option>
+          <option value="G4–5">Grade 4–5 Target</option>
+          <option value="G1–3">Grade 1–3 Target</option>
+        </select>
+      </div>
+
+      <!-- Active Card Content -->
+      <div id="fq-body" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div id="fq-footer" class="px-5 py-3.5 border-t border-[#1f222a] bg-[#09090b]/60 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <button
+            id="fq-btn-open-list"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#14171d] border border-[#1f222a] hover:border-zinc-600 text-zinc-300 transition-colors cursor-pointer"
+          >
+            <i data-lucide="list-tree" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span>Open in List</span>
+          </button>
+          <button
+            id="fq-btn-next"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#14171d] border border-[#1f222a] hover:border-zinc-600 text-zinc-300 transition-colors cursor-pointer"
+          >
+            <span>Next Topic</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-zinc-400"></i>
+          </button>
+        </div>
+
+        <div id="fq-rating-buttons" class="flex items-center gap-2 flex-wrap">
+          <!-- Hard / Okay / Confident buttons injected here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation / Notification Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0f1115] border border-[#272b36] rounded-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="confirm-icon-wrap" class="w-9 h-9 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center shrink-0 text-rose-400">
+          <i id="confirm-icon" data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 id="confirm-title" class="text-sm font-semibold text-zinc-100">Confirm Action</h3>
+          <p id="confirm-message" class="text-xs text-zinc-400 leading-relaxed">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button
+          id="confirm-btn-cancel"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#14171d] border border-[#1f222a] hover:border-zinc-600 text-zinc-300 transition-colors cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirm-btn-ok"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 border border-rose-500/40 hover:bg-rose-500/30 text-rose-200 transition-colors cursor-pointer"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * AQA GCSE TRIPLE CHEMISTRY (8462) SYLLABUS DATA
+     * 6 Numbered Strands | 40 Core Topics | Paper 1 (1-3) & Paper 2 (4-6)
+     * ============================================================================
+     */
+    const SYLLABUS_DATA = [
+      // STRAND 1: Atomic Structure, Periodic Table & Bonding (Paper 1)
+      {
+        id: 'c1-1',
+        code: '1.1',
+        strandId: 1,
+        strandTitle: 'Atomic Structure, Periodic Table & Bonding',
+        paper: 'Paper 1',
+        grade: 'G1–3',
+        minGrade: 1,
+        maxGrade: 3,
+        title: 'Atomic model, subatomic particles & isotopes',
+        keyTip: 'Isotopes have the same number of protons and electrons (identical chemical properties) but different numbers of neutrons. Relative atomic mass Ar = Σ(isotope mass × abundance) ÷ 100.'
+      },
+      {
+        id: 'c1-2',
+        code: '1.2',
+        strandId: 1,
+        strandTitle: 'Atomic Structure, Periodic Table & Bonding',
+        paper: 'Paper 1',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Electronic structure & development of the periodic table',
+        keyTip: 'Mendeleev left gaps for undiscovered elements and swapped pairs (e.g., Te and I) to match chemical properties before protons/isotopes were discovered. Group number = outer shell electrons.'
+      },
+      {
+        id: 'c1-3',
+        code: '1.3',
+        strandId: 1,
+        strandTitle: 'Atomic Structure, Periodic Table & Bonding',
+        paper: 'Paper 1',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Group 1, Group 7, Group 0 & Transition Metals (Triple)',
+        keyTip: 'Group 1 reactivity increases down the group (outer electron further from nucleus, more shielding, weaker electrostatic attraction). Group 7 reactivity decreases down the group (harder to gain an electron). Transition metals form coloured compounds, variable charge ions, and act as catalysts.'
+      },
+      {
+        id: 'c1-4',
+        code: '1.4',
+        strandId: 1,
+        strandTitle: 'Atomic Structure, Periodic Table & Bonding',
+        paper: 'Paper 1',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Ionic bonding, giant ionic lattices & properties',
+        keyTip: 'Never say ionic compounds conduct electricity because "electrons are free to move" — in molten or aqueous states, IONS are free to move and carry charge!'
+      },
+      {
+        id: 'c1-5',
+        code: '1.5',
+        strandId: 1,
+        strandTitle: 'Atomic Structure, Periodic Table & Bonding',
+        paper: 'Paper 1',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Covalent bonding, giant covalent structures & nanoparticles',
+        keyTip: 'Simple molecules have low boiling points due to weak INTERMOLECULAR forces (covalent bonds do NOT break on boiling). In graphite/graphene, each C forms 3 covalent bonds leaving 1 delocalised electron per atom. Nanoparticles (1–100 nm) have huge surface-area-to-volume ratios.'
+      },
+      {
+        id: 'c1-6',
+        code: '1.6',
+        strandId: 1,
+        strandTitle: 'Atomic Structure, Periodic Table & Bonding',
+        paper: 'Paper 1',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Metallic bonding & alloys',
+        keyTip: 'Alloys are harder than pure metals because different-sized atoms distort the regular layers of positive metal ions, preventing layers from sliding over each other.'
+      },
+      {
+        id: 'c1-7',
+        code: '1.7',
+        strandId: 1,
+        strandTitle: 'Atomic Structure, Periodic Table & Bonding',
+        paper: 'Paper 1',
+        grade: 'G1–3',
+        minGrade: 1,
+        maxGrade: 3,
+        title: 'States of matter & separation techniques',
+        keyTip: 'In paper chromatography, the baseline must be drawn in PENCIL (insoluble) and solvent level must sit BELOW the pencil line so spots dissolve into the moving solvent rather than the beaker.'
+      },
+
+      // STRAND 2: Quantitative Chemistry (Paper 1)
+      {
+        id: 'c2-1',
+        code: '2.1',
+        strandId: 2,
+        strandTitle: 'Quantitative Chemistry',
+        paper: 'Paper 1',
+        grade: 'G1–3',
+        minGrade: 1,
+        maxGrade: 3,
+        title: 'Relative formula mass (Mr) & conservation of mass',
+        keyTip: 'Apparent mass loss in an open flask occurs when a gaseous product escapes into the air; apparent mass gain occurs when a gas reactant (like O₂) from the air bonds into the solid product.'
+      },
+      {
+        id: 'c2-2',
+        code: '2.2',
+        strandId: 2,
+        strandTitle: 'Quantitative Chemistry',
+        paper: 'Paper 1',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Moles, Avogadro constant (6.02 × 10²³) & reacting masses',
+        keyTip: 'Core formula: n = m ÷ Mr. Number of particles = moles × 6.02 × 10²³. Always divide mass by Mr first to find moles, apply the balanced equation ratio, then multiply by target Mr.'
+      },
+      {
+        id: 'c2-3',
+        code: '2.3',
+        strandId: 2,
+        strandTitle: 'Quantitative Chemistry',
+        paper: 'Paper 1',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: 'Limiting reactants & molar gas volumes (Triple)',
+        keyTip: 'At room temperature and pressure (20 °C, 1 atm), 1 mole of ANY gas occupies 24 dm³ (24,000 cm³). Gas volume (dm³) = moles × 24. Always use the limiting reactant moles to calculate product yield.'
+      },
+      {
+        id: 'c2-4',
+        code: '2.4',
+        strandId: 2,
+        strandTitle: 'Quantitative Chemistry',
+        paper: 'Paper 1',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Concentration in g/dm³ & mol/dm³ (Triple)',
+        keyTip: 'Convert cm³ to dm³ by dividing by 1000! Concentration (mol/dm³) = moles ÷ volume (dm³). Convert mol/dm³ to g/dm³ by multiplying by Mr.'
+      },
+      {
+        id: 'c2-5',
+        code: '2.5',
+        strandId: 2,
+        strandTitle: 'Quantitative Chemistry',
+        paper: 'Paper 1',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: 'Acid-alkali titrations & concordant results (Triple)',
+        keyTip: 'Concordant titres are within 0.10 cm³ of each other — exclude rough/anomalous titres when calculating mean volume! Use a single indicator (phenolphthalein or methyl orange), never universal indicator.'
+      },
+      {
+        id: 'c2-6',
+        code: '2.6',
+        strandId: 2,
+        strandTitle: 'Quantitative Chemistry',
+        paper: 'Paper 1',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Percentage yield & atom economy (Triple)',
+        keyTip: 'Atom economy = (Mr of desired product ÷ Sum of Mr of all reactants) × 100. High atom economy reduces waste and improves sustainability; a reaction with only one product always has 100% atom economy.'
+      },
+
+      // STRAND 3: Chemical Changes & Energy Changes (Paper 1)
+      {
+        id: 'c3-1',
+        code: '3.1',
+        strandId: 3,
+        strandTitle: 'Chemical Changes & Energy Changes',
+        paper: 'Paper 1',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Reactivity series, displacement & redox (OIL RIG)',
+        keyTip: 'OIL RIG: Oxidation Is Loss (of electrons), Reduction Is Gain (of electrons). Metals more reactive than carbon are extracted by electrolysis; less reactive metals are reduced by heating with carbon.'
+      },
+      {
+        id: 'c3-2',
+        code: '3.2',
+        strandId: 3,
+        strandTitle: 'Chemical Changes & Energy Changes',
+        paper: 'Paper 1',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Reactions of acids, neutralisation & strong vs weak acids',
+        keyTip: 'Strong acids (HCl, HNO₃, H₂SO₄) completely ionise in aqueous solution; weak acids (ethanoic, citric, carbonic) only partially ionise. Every 1 unit drop in pH = 10× increase in H⁺ concentration.'
+      },
+      {
+        id: 'c3-3',
+        code: '3.3',
+        strandId: 3,
+        strandTitle: 'Chemical Changes & Energy Changes',
+        paper: 'Paper 1',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: 'Electrolysis of molten & aqueous compounds + half-equations',
+        keyTip: 'At the CATHODE (−), H₂ is produced unless the metal is less reactive than hydrogen (Cu, Ag, Au). At the ANODE (+), O₂ is produced (4OH⁻ → O₂ + 2H₂O + 4e⁻) unless a halide ion (Cl⁻, Br⁻, I⁻) is present.'
+      },
+      {
+        id: 'c3-4',
+        code: '3.4',
+        strandId: 3,
+        strandTitle: 'Chemical Changes & Energy Changes',
+        paper: 'Paper 1',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Exothermic & endothermic reaction profiles',
+        keyTip: 'Exothermic transfers energy TO surroundings (temperature rises, products lower than reactants, ΔH is negative). Endothermic takes energy IN from surroundings (temperature drops, products higher, ΔH is positive).'
+      },
+      {
+        id: 'c3-5',
+        code: '3.5',
+        strandId: 3,
+        strandTitle: 'Chemical Changes & Energy Changes',
+        paper: 'Paper 1',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: 'Bond energy calculations (Higher Tier)',
+        keyTip: 'ΔH = Σ(Bonds Broken in reactants) − Σ(Bonds Formed in products). Bond breaking is ENDOTHERMIC (+); bond making is EXOTHERMIC (−). Double-check displayed formulas so you count every single bond!'
+      },
+      {
+        id: 'c3-6',
+        code: '3.6',
+        strandId: 3,
+        strandTitle: 'Chemical Changes & Energy Changes',
+        paper: 'Paper 1',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Chemical cells & hydrogen fuel cells (Triple)',
+        keyTip: 'Hydrogen fuel cell half-equations (alkaline): Anode: 2H₂ + 4OH⁻ → 4H₂O + 4e⁻; Cathode: O₂ + 2H₂O + 4e⁻ → 4OH⁻. Overall: 2H₂ + O₂ → 2H₂O (only water produced, but H₂ is flammable & hard to store).'
+      },
+      {
+        id: 'c3-7',
+        code: '3.7',
+        strandId: 3,
+        strandTitle: 'Chemical Changes & Energy Changes',
+        paper: 'Paper 1',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Required Practicals: Making soluble salts & temperature changes',
+        keyTip: 'Making copper sulfate crystals: add EXCESS insoluble CuO to warm H₂SO₄ so all acid reacts, filter off excess solid, gently evaporate to crystallisation point, then pat dry with filter paper.'
+      },
+
+      // STRAND 4: Rate & Extent of Chemical Change (Paper 2)
+      {
+        id: 'c4-1',
+        code: '4.1',
+        strandId: 4,
+        strandTitle: 'Rate & Extent of Chemical Change',
+        paper: 'Paper 2',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Collision theory & factors affecting reaction rate',
+        keyTip: 'Always include the word "FREQUENCY" (collisions per second): higher concentration/pressure/surface area increases frequency of collisions; higher temperature increases BOTH collision frequency AND the proportion of particles with energy ≥ activation energy.'
+      },
+      {
+        id: 'c4-2',
+        code: '4.2',
+        strandId: 4,
+        strandTitle: 'Rate & Extent of Chemical Change',
+        paper: 'Paper 2',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Measuring rate & calculating gradient using tangents',
+        keyTip: 'Mean rate = quantity of reactant used (or product formed) ÷ time. To find rate at a specific time on a curve, draw a tangent at that point and calculate gradient = Δy ÷ Δx.'
+      },
+      {
+        id: 'c4-3',
+        code: '4.3',
+        strandId: 4,
+        strandTitle: 'Rate & Extent of Chemical Change',
+        paper: 'Paper 2',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Catalysts & activation energy',
+        keyTip: 'Catalysts increase rate without being used up by providing an ALTERNATIVE REACTION PATHWAY with a LOWER activation energy (Ea). They do NOT change the overall ΔH of the reaction.'
+      },
+      {
+        id: 'c4-4',
+        code: '4.4',
+        strandId: 4,
+        strandTitle: 'Rate & Extent of Chemical Change',
+        paper: 'Paper 2',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Reversible reactions & dynamic equilibrium',
+        keyTip: 'Dynamic equilibrium occurs in a CLOSED SYSTEM when the rate of the forward reaction equals the rate of the reverse reaction, so concentrations of reactants and products remain constant (not necessarily equal).'
+      },
+      {
+        id: 'c4-5',
+        code: '4.5',
+        strandId: 4,
+        strandTitle: 'Rate & Extent of Chemical Change',
+        paper: 'Paper 2',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: "Le Chatelier's principle: temperature, pressure & concentration",
+        keyTip: 'Increasing temperature favours the ENDOTHERMIC direction. Increasing gas pressure favours the side with FEWER gas molecules. Catalysts have ZERO effect on equilibrium position (they speed up forward & reverse rates equally).'
+      },
+
+      // STRAND 5: Organic Chemistry & Chemical Analysis (Paper 2)
+      {
+        id: 'c5-1',
+        code: '5.1',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G1–3',
+        minGrade: 1,
+        maxGrade: 3,
+        title: 'Crude oil, fractional distillation & cracking',
+        keyTip: 'Long-chain hydrocarbons have stronger intermolecular forces and higher boiling points. Cracking (thermal or catalytic) breaks long alkanes into shorter, more useful alkanes + alkenes.'
+      },
+      {
+        id: 'c5-2',
+        code: '5.2',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Alkanes (CₙH₂ₙ₊₂) & complete vs incomplete combustion',
+        keyTip: 'Alkanes are saturated hydrocarbons (only single C–C bonds). Complete combustion produces CO₂ and H₂O; incomplete combustion (limited O₂) produces toxic CO and carbon particulates (soot).'
+      },
+      {
+        id: 'c5-3',
+        code: '5.3',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Alkenes (CₙH₂ₙ), bromine water test & addition reactions (Triple)',
+        keyTip: 'Alkenes decolourise orange bromine water (orange → colourless) because the C=C double bond opens to add Br₂. Alkenes also react with H₂ (60 °C, Ni catalyst → alkane) and steam (300 °C, 60–70 atm, H₃PO₄ catalyst → alcohol).'
+      },
+      {
+        id: 'c5-4',
+        code: '5.4',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: 'Alcohols (–OH), carboxylic acids (–COOH) & esters (–COO–) (Triple)',
+        keyTip: 'Alcohol + Carboxylic Acid ⇌ Ester + Water (concentrated H₂SO₄ catalyst). Example: Ethanol + Ethanoic acid → Ethyl ethanoate + Water. Carboxylic acids are weak acids (partially ionise in water).'
+      },
+      {
+        id: 'c5-5',
+        code: '5.5',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: 'Addition vs condensation polymerisation (Triple)',
+        keyTip: 'Addition polymerisation uses unsaturated monomers (C=C) and forms ONLY the polymer. Condensation polymerisation uses monomers with TWO functional groups (e.g., diol + dicarboxylic acid) and loses a small molecule (usually H₂O) per bond.'
+      },
+      {
+        id: 'c5-6',
+        code: '5.6',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Naturally occurring polymers: DNA, proteins & starch (Triple)',
+        keyTip: 'Amino acids have BOTH an amine group (–NH₂) and a carboxylic acid group (–COOH), polymerising into polypeptides/proteins. Glucose monomers form starch/cellulose. DNA is a double helix of 4 nucleotide monomers.'
+      },
+      {
+        id: 'c5-7',
+        code: '5.7',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G1–3',
+        minGrade: 1,
+        maxGrade: 3,
+        title: 'Pure substances, formulations & Rf values',
+        keyTip: 'Chemically pure substances melt and boil at sharp, specific temperatures; impurities lower the melting point and raise the boiling point over a range. Rf = distance moved by substance ÷ distance moved by solvent (always < 1).'
+      },
+      {
+        id: 'c5-8',
+        code: '5.8',
+        strandId: 5,
+        strandTitle: 'Organic Chemistry & Chemical Analysis',
+        paper: 'Paper 2',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Identification of gases, ions (flame & precipitates) & FES (Triple)',
+        keyTip: 'Flames: Li⁺ crimson, Na⁺ yellow, K⁺ lilac, Ca²⁺ orange-red, Cu²⁺ green. NaOH precipitates: Cu²⁺ blue, Fe²⁺ green, Fe³⁺ brown; Al³⁺, Ca²⁺, Mg²⁺ white (Al(OH)₃ dissolves in excess NaOH). Halides (+HNO₃ + AgNO₃): Cl⁻ white, Br⁻ cream, I⁻ yellow. Sulfate (+HCl + BaCl₂): white BaSO₄.'
+      },
+
+      // STRAND 6: Chemistry of the Atmosphere & Using Resources (Paper 2)
+      {
+        id: 'c6-1',
+        code: '6.1',
+        strandId: 6,
+        strandTitle: 'Chemistry of the Atmosphere & Using Resources',
+        paper: 'Paper 2',
+        grade: 'G1–3',
+        minGrade: 1,
+        maxGrade: 3,
+        title: "Evolution of the Earth's atmosphere",
+        keyTip: 'Early atmosphere was mainly CO₂ from volcanic activity (like Mars/Venus). O₂ rose via photosynthesis by algae/plants; CO₂ fell as it dissolved in oceans, formed sedimentary carbonate rocks, and locked into fossil fuels.'
+      },
+      {
+        id: 'c6-2',
+        code: '6.2',
+        strandId: 6,
+        strandTitle: 'Chemistry of the Atmosphere & Using Resources',
+        paper: 'Paper 2',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Greenhouse gases, climate change & carbon footprints',
+        keyTip: 'Greenhouse gases (CO₂, CH₄, H₂O vapour) let short-wavelength UV radiation pass through from the Sun, but absorb long-wavelength INFRARED radiation reflected from the Earth’s surface.'
+      },
+      {
+        id: 'c6-3',
+        code: '6.3',
+        strandId: 6,
+        strandTitle: 'Chemistry of the Atmosphere & Using Resources',
+        paper: 'Paper 2',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Atmospheric pollutants & environmental impacts',
+        keyTip: 'SO₂ and NOₓ cause acid rain and respiratory problems. Carbon particulates (soot) cause global dimming and lung damage. Carbon monoxide (CO) is colourless, odourless, and toxic (binds to haemoglobin).'
+      },
+      {
+        id: 'c6-4',
+        code: '6.4',
+        strandId: 6,
+        strandTitle: 'Chemistry of the Atmosphere & Using Resources',
+        paper: 'Paper 2',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Potable water, desalination & waste water treatment',
+        keyTip: 'Potable water is safe to drink (low dissolved salts & microbes), NOT chemically pure. Desalination (distillation or reverse osmosis) requires huge amounts of energy, making it expensive.'
+      },
+      {
+        id: 'c6-5',
+        code: '6.5',
+        strandId: 6,
+        strandTitle: 'Chemistry of the Atmosphere & Using Resources',
+        paper: 'Paper 2',
+        grade: 'G6–7',
+        minGrade: 6,
+        maxGrade: 7,
+        title: 'Alternative metal extraction: phytomining & bioleaching (Higher)',
+        keyTip: 'Used for low-grade copper ores: phytomining grows plants that absorb metal compounds, burns them to ash, then leaches with acid; bioleaching uses bacteria to produce leachate solutions, followed by electrolysis or displacement with scrap iron.'
+      },
+      {
+        id: 'c6-6',
+        code: '6.6',
+        strandId: 6,
+        strandTitle: 'Chemistry of the Atmosphere & Using Resources',
+        paper: 'Paper 2',
+        grade: 'G4–5',
+        minGrade: 4,
+        maxGrade: 5,
+        title: 'Life Cycle Assessments (LCAs) & recycling',
+        keyTip: '4 LCA stages: (1) Extracting/processing raw materials, (2) Manufacturing & packaging, (3) Use & operation, (4) Disposal. Quantifying pollutant impacts involves value judgements, so LCAs can be biased.'
+      },
+      {
+        id: 'c6-7',
+        code: '6.7',
+        strandId: 6,
+        strandTitle: 'Chemistry of the Atmosphere & Using Resources',
+        paper: 'Paper 2',
+        grade: 'G8–9',
+        minGrade: 8,
+        maxGrade: 9,
+        title: 'Corrosion, alloys, ceramics, polymers, composites & Haber/NPK (Triple)',
+        keyTip: 'Rusting requires BOTH water and oxygen (sacrificial protection uses a more reactive metal like Zn). Haber process (N₂ + 3H₂ ⇌ 2NH₃, ΔH = −92 kJ/mol): 450 °C (compromise between rate & exothermic yield), 200 atm, iron catalyst. NPK fertilisers supply N, P, and K.'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * STORAGE & SPACED REPETITION ENGINE
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'gcse_triple_chem_aqa_8462_v1';
+    const GREEN_LADDER = [3, 7, 14, 30, 60];
+
+    // Default user state structure
+    let appState = {
+      topics: {}, // map of id -> { completed, rag, reviewCount, interval, lastRevised, nextReview, notes }
+      ui: {
+        howToUseOpen: true,
+        collapsedStrands: {} // map of strandId -> boolean
+      }
+    };
+
+    // Transient UI filter/modal state
+    let activeFilter = 'all'; // 'all' | 'due' | 'red' | 'amber' | 'green' | 'new'
+    let searchQuery = '';
+    let gradePaperFilter = 'all';
+    let strandFilter = 'all';
+    let expandedDrawers = {}; // map of topicId -> boolean
+
+    // Focus Queue modal state
+    let fqMode = 'due'; // 'due' | 'weak'
+    let fqGradePaper = 'all';
+    let fqCurrentTopicId = null;
+    let fqSkippedIds = new Set();
+
+    // Date Helpers (local YYYY-MM-DD)
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysISO(baseISO, days) {
+      const [y, m, d] = baseISO.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      return `${ny}-${nm}-${nd}`;
+    }
+
+    function diffDaysFromToday(targetISO) {
+      if (!targetISO) return null;
+      const todayISO = getTodayISO();
+      const [ty, tm, td] = todayISO.split('-').map(Number);
+      const [y, m, d] = targetISO.split('-').map(Number);
+      const tUtc = Date.UTC(ty, tm - 1, td);
+      const dUtc = Date.UTC(y, m - 1, d);
+      return Math.round((dUtc - tUtc) / (1000 * 60 * 60 * 24));
+    }
+
+    function getTopicRecord(id) {
+      if (!appState.topics[id]) {
+        appState.topics[id] = {
+          completed: false,
+          rag: null, // 'red' | 'amber' | 'green' | null
+          reviewCount: 0,
+          interval: 0,
+          lastRevised: null,
+          nextReview: null,
+          notes: ''
+        };
+      }
+      return appState.topics[id];
+    }
+
+    /**
+     * Computes next interval in days for a given topic and rating ('red' | 'amber' | 'green')
+     */
+    function computeNextInterval(record, rating) {
+      const prev = record.interval || 0;
+      if (rating === 'red') {
+        return 1;
+      }
+      if (rating === 'amber') {
+        if (prev < 3) return 3;
+        return Math.round(prev * 1.5);
+      }
+      if (rating === 'green') {
+        // Expanding ladder: 3d -> 7d -> 14d -> 30d -> 60d
+        if (prev < 3) return 3;
+        for (let i = 0; i < GREEN_LADDER.length; i++) {
+          if (GREEN_LADDER[i] > prev) {
+            return GREEN_LADDER[i];
+          }
+        }
+        return 60;
+      }
+      return 3;
+    }
+
+    /**
+     * Logs a spaced-repetition review session for a topic
+     */
+    function rateTopic(topicId, rating) {
+      const rec = getTopicRecord(topicId);
+      const today = getTodayISO();
+      const nextInterval = computeNextInterval(rec, rating);
+
+      rec.rag = rating;
+      rec.completed = true;
+      rec.reviewCount = (rec.reviewCount || 0) + 1;
+      rec.interval = nextInterval;
+      rec.lastRevised = today;
+      rec.nextReview = addDaysISO(today, nextInterval);
+
+      saveState();
+      renderAll();
+    }
+
+    function toggleTopicCompleted(topicId) {
+      const rec = getTopicRecord(topicId);
+      rec.completed = !rec.completed;
+      saveState();
+      renderAll();
+    }
+
+    function updateTopicNotes(topicId, notesText) {
+      const rec = getTopicRecord(topicId);
+      rec.notes = notesText;
+      saveState();
+    }
+
+    function isTopicDue(rec) {
+      if (!rec.nextReview) return false;
+      const diff = diffDaysFromToday(rec.nextReview);
+      return diff !== null && diff <= 0;
+    }
+
+    function getDuePillInfo(rec) {
+      if (!rec.nextReview) {
+        return {
+          text: 'NEW',
+          classes: 'bg-zinc-900 text-zinc-500 border-zinc-800'
+        };
+      }
+      const diff = diffDaysFromToday(rec.nextReview);
+      if (diff < 0) {
+        return {
+          text: `OVERDUE ${Math.abs(diff)}d`,
+          classes: 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+        };
+      }
+      if (diff === 0) {
+        return {
+          text: 'DUE TODAY',
+          classes: 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+        };
+      }
+      return {
+        text: `IN ${diff}d`,
+        classes: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+      };
+    }
+
+    // Load & Save Persistence
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appState.topics = parsed.topics || {};
+            appState.ui = {
+              howToUseOpen: parsed.ui?.howToUseOpen !== undefined ? parsed.ui.howToUseOpen : true,
+              collapsedStrands: parsed.ui?.collapsedStrands || {}
+            };
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load state from localStorage:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Failed to save state to localStorage:', err);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * FILTERING & STATS COMPUTATION
+     * ============================================================================
+     */
+    function matchesGradePaper(topic, filterVal) {
+      if (filterVal === 'all') return true;
+      if (filterVal === 'Paper 1' || filterVal === 'Paper 2') {
+        return topic.paper === filterVal;
+      }
+      return topic.grade === filterVal;
+    }
+
+    function matchesSearch(topic, rec, query) {
+      if (!query) return true;
+      const q = query.toLowerCase().trim();
+      if (!q) return true;
+      return (
+        topic.code.toLowerCase().includes(q) ||
+        topic.title.toLowerCase().includes(q) ||
+        topic.strandTitle.toLowerCase().includes(q) ||
+        topic.keyTip.toLowerCase().includes(q) ||
+        (rec.notes && rec.notes.toLowerCase().includes(q))
+      );
+    }
+
+    function matchesStatusFilter(rec, filter) {
+      switch (filter) {
+        case 'due':
+          return isTopicDue(rec);
+        case 'red':
+          return rec.rag === 'red';
+        case 'amber':
+          return rec.rag === 'amber';
+        case 'green':
+          return rec.rag === 'green';
+        case 'new':
+          return rec.rag === null && !rec.completed;
+        default:
+          return true;
+      }
+    }
+
+    function computeStats() {
+      const total = SYLLABUS_DATA.length;
+      let completedCount = 0;
+      let dueCount = 0;
+      let redCount = 0;
+      let amberCount = 0;
+      let greenCount = 0;
+      let newCount = 0;
+
+      for (const topic of SYLLABUS_DATA) {
+        const rec = getTopicRecord(topic.id);
+        if (rec.completed) completedCount++;
+        if (isTopicDue(rec)) dueCount++;
+        if (rec.rag === 'red') redCount++;
+        else if (rec.rag === 'amber') amberCount++;
+        else if (rec.rag === 'green') greenCount++;
+        else if (!rec.completed) newCount++;
+      }
+
+      const unratedCount = total - (redCount + amberCount + greenCount);
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+      return {
+        total,
+        completedCount,
+        dueCount,
+        redCount,
+        amberCount,
+        greenCount,
+        newCount,
+        unratedCount,
+        pct
+      };
+    }
+
+    /**
+     * ============================================================================
+     * RENDERING FUNCTIONS
+     * ============================================================================
+     */
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderDashboard() {
+      const stats = computeStats();
+
+      document.getElementById('stat-percent').textContent = `${stats.pct}%`;
+      document.getElementById('stat-fraction').textContent = `${stats.completedCount} / ${stats.total} topics`;
+      document.getElementById('stat-due-count').textContent = stats.dueCount;
+      document.getElementById('header-due-badge').textContent = stats.dueCount;
+
+      // Progress segments
+      const greenPct = (stats.greenCount / stats.total) * 100;
+      const amberPct = (stats.amberCount / stats.total) * 100;
+      const redPct = (stats.redCount / stats.total) * 100;
+      const unratedPct = Math.max(0, 100 - greenPct - amberPct - redPct);
+
+      document.getElementById('bar-green').style.width = `${greenPct}%`;
+      document.getElementById('bar-amber').style.width = `${amberPct}%`;
+      document.getElementById('bar-red').style.width = `${redPct}%`;
+      document.getElementById('bar-new').style.width = `${unratedPct}%`;
+
+      document.getElementById('legend-green').textContent = stats.greenCount;
+      document.getElementById('legend-amber').textContent = stats.amberCount;
+      document.getElementById('legend-red').textContent = stats.redCount;
+      document.getElementById('legend-new').textContent = stats.unratedCount;
+
+      // Filter pill counts
+      document.getElementById('count-all').textContent = stats.total;
+      document.getElementById('count-due').textContent = stats.dueCount;
+      document.getElementById('count-red').textContent = stats.redCount;
+      document.getElementById('count-amber').textContent = stats.amberCount;
+      document.getElementById('count-green').textContent = stats.greenCount;
+      document.getElementById('count-new').textContent = stats.newCount;
+
+      // Style active filter pill
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const f = btn.getAttribute('data-filter');
+        if (f === activeFilter) {
+          btn.className = 'filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 bg-zinc-100 text-zinc-950 border-zinc-100';
+        } else {
+          btn.className = 'filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 bg-[#14171d] text-zinc-300 border-[#1f222a] hover:border-[#2e3340] hover:text-zinc-100';
+        }
+      });
+
+      // How to Use visibility
+      const guidePanel = document.getElementById('how-to-use-panel');
+      if (appState.ui.howToUseOpen) {
+        guidePanel.classList.remove('hidden');
+      } else {
+        guidePanel.classList.add('hidden');
+      }
+
+      // Update Collapse/Expand All button text
+      const allStrandIds = [1, 2, 3, 4, 5, 6];
+      const anyExpanded = allStrandIds.some(id => !appState.ui.collapsedStrands[id]);
+      document.getElementById('toggle-all-label').textContent = anyExpanded ? 'Collapse All' : 'Expand All';
+    }
+
+    function getGradeBadgeClasses(grade) {
+      switch (grade) {
+        case 'G8–9':
+          return 'bg-purple-500/10 text-purple-300 border-purple-500/25';
+        case 'G6–7':
+          return 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25';
+        case 'G4–5':
+          return 'bg-blue-500/10 text-blue-300 border-blue-500/25';
+        default:
+          return 'bg-zinc-800/80 text-zinc-300 border-zinc-700/60';
+      }
+    }
+
+    function renderStrands() {
+      const container = document.getElementById('strands-container');
+      const emptyState = document.getElementById('empty-state');
+
+      // Group topics by strandId (1..6)
+      const strandMap = new Map();
+      for (const topic of SYLLABUS_DATA) {
+        if (!strandMap.has(topic.strandId)) {
+          strandMap.set(topic.strandId, {
+            id: topic.strandId,
+            title: topic.strandTitle,
+            paper: topic.paper,
+            allTopics: [],
+            filteredTopics: []
+          });
+        }
+        const entry = strandMap.get(topic.strandId);
+        entry.allTopics.push(topic);
+
+        const rec = getTopicRecord(topic.id);
+        const passStrand = strandFilter === 'all' || String(topic.strandId) === strandFilter;
+        const passGradePaper = matchesGradePaper(topic, gradePaperFilter);
+        const passStatus = matchesStatusFilter(rec, activeFilter);
+        const passSearch = matchesSearch(topic, rec, searchQuery);
+
+        if (passStrand && passGradePaper && passStatus && passSearch) {
+          entry.filteredTopics.push(topic);
+        }
+      }
+
+      let visibleStrandsCount = 0;
+      let htmlParts = [];
+
+      for (const [, strand] of strandMap) {
+        if (strand.filteredTopics.length === 0) continue;
+        visibleStrandsCount++;
+
+        const completedInStrand = strand.allTopics.filter(t => getTopicRecord(t.id).completed).length;
+        const totalInStrand = strand.allTopics.length;
+        const isCollapsed = Boolean(appState.ui.collapsedStrands[strand.id]);
+        const paperShort = strand.paper === 'Paper 1' ? 'Paper 1' : 'Paper 2';
+
+        let rowsHTML = '';
+        if (!isCollapsed) {
+          rowsHTML = strand.filteredTopics.map(topic => {
+            const rec = getTopicRecord(topic.id);
+            const duePill = getDuePillInfo(rec);
+            const isDrawerOpen = Boolean(expandedDrawers[topic.id]);
+            const nextRed = computeNextInterval(rec, 'red');
+            const nextAmber = computeNextInterval(rec, 'amber');
+            const nextGreen = computeNextInterval(rec, 'green');
+            const hasNotes = rec.notes && rec.notes.trim().length > 0;
+
+            return `
+              <div id="topic-block-${topic.id}" class="border-t border-[#1f222a] transition-colors">
+                <!-- Topic Main Row -->
+                <div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#14171d]/70 transition-colors">
+                  <!-- Left: Checkbox + Code + Title -->
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      data-action="toggle-check"
+                      data-topic-id="${topic.id}"
+                      aria-label="Mark ${escapeHTML(topic.title)} as ${rec.completed ? 'incomplete' : 'completed'}"
+                      class="w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        rec.completed
+                          ? 'bg-emerald-500 border-emerald-500 text-zinc-950'
+                          : 'bg-[#09090b] border-zinc-700 hover:border-zinc-500'
+                      }"
+                    >
+                      ${rec.completed ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+                    </button>
+
+                    <div
+                      data-action="toggle-drawer"
+                      data-topic-id="${topic.id}"
+                      class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none"
+                    >
+                      <span class="font-mono tabular-nums text-xs text-zinc-500 shrink-0">${topic.code}</span>
+                      <span class="text-xs sm:text-sm font-medium leading-snug ${
+                        rec.completed ? 'text-zinc-300' : 'text-zinc-100'
+                      } break-words">
+                        ${escapeHTML(topic.title)}
+                      </span>
+                      ${hasNotes ? '<span title="Has personal notes" class="inline-flex items-center text-amber-400/80 shrink-0"><i data-lucide="file-text" class="w-3 h-3"></i></span>' : ''}
+                    </div>
+                  </div>
+
+                  <!-- Right: Badges, Due Pill, Review Count, RAG Dots, Drawer Chevron -->
+                  <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap justify-end">
+                    <!-- Paper Badge (hidden on tiny screens) -->
+                    <span class="hidden md:inline-block font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded bg-[#09090b] border border-[#1f222a] text-zinc-400">
+                      ${topic.paper === 'Paper 1' ? 'P1' : 'P2'}
+                    </span>
+
+                    <!-- Grade Target Badge -->
+                    <span class="font-mono tabular-nums text-[10px] sm:text-[11px] font-medium px-1.5 py-0.5 rounded border ${getGradeBadgeClasses(topic.grade)}">
+                      ${topic.grade}
+                    </span>
+
+                    <!-- Due Date Pill -->
+                    <span class="font-mono tabular-nums text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded border whitespace-nowrap ${duePill.classes}">
+                      ${duePill.text}
+                    </span>
+
+                    <!-- Review Count -->
+                    ${
+                      rec.reviewCount > 0
+                        ? `<span class="hidden sm:inline-block font-mono tabular-nums text-[11px] text-zinc-500" title="Total review sessions">×${rec.reviewCount}</span>`
+                        : ''
+                    }
+
+                    <!-- 3-Dot RAG Selector -->
+                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#09090b] border border-[#1f222a]" role="group" aria-label="Confidence rating">
+                      <button
+                        type="button"
+                        data-action="rate-rag"
+                        data-topic-id="${topic.id}"
+                        data-rag="red"
+                        title="Hard — Review in 1 day"
+                        class="rag-dot w-2.5 h-2.5 rounded-full border cursor-pointer ${
+                          rec.rag === 'red'
+                            ? 'rag-dot-red-active'
+                            : 'bg-rose-500/25 border-rose-500/40 hover:bg-rose-500'
+                        }"
+                      ></button>
+                      <button
+                        type="button"
+                        data-action="rate-rag"
+                        data-topic-id="${topic.id}"
+                        data-rag="amber"
+                        title="Okay — Review in ${nextAmber} days"
+                        class="rag-dot w-2.5 h-2.5 rounded-full border cursor-pointer ${
+                          rec.rag === 'amber'
+                            ? 'rag-dot-amber-active'
+                            : 'bg-amber-500/25 border-amber-500/40 hover:bg-amber-500'
+                        }"
+                      ></button>
+                      <button
+                        type="button"
+                        data-action="rate-rag"
+                        data-topic-id="${topic.id}"
+                        data-rag="green"
+                        title="Confident — Review in ${nextGreen} days"
+                        class="rag-dot w-2.5 h-2.5 rounded-full border cursor-pointer ${
+                          rec.rag === 'green'
+                            ? 'rag-dot-green-active'
+                            : 'bg-emerald-500/25 border-emerald-500/40 hover:bg-emerald-500'
+                        }"
+                      ></button>
+                    </div>
+
+                    <!-- Expand Drawer Button -->
+                    <button
+                      type="button"
+                      data-action="toggle-drawer"
+                      data-topic-id="${topic.id}"
+                      aria-label="Toggle exam tip and notes drawer"
+                      class="p-1 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-[#1f222a]/60 transition-colors cursor-pointer"
+                    >
+                      <i data-lucide="${isDrawerOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Inline Expandable Drawer -->
+                ${
+                  isDrawerOpen
+                    ? `
+                  <div class="bg-[#14171d] border-t border-[#1f222a] px-4 sm:px-5 py-4 space-y-3.5">
+                    <!-- Top Bar: Quick Session Log Buttons & Meta -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Log Session:</span>
+                        <button
+                          type="button"
+                          data-action="rate-rag"
+                          data-topic-id="${topic.id}"
+                          data-rag="red"
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                        >
+                          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                          <span>Hard</span>
+                          <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextRed}d)</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-action="rate-rag"
+                          data-topic-id="${topic.id}"
+                          data-rag="amber"
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                        >
+                          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                          <span>Okay</span>
+                          <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextAmber}d)</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-action="rate-rag"
+                          data-topic-id="${topic.id}"
+                          data-rag="green"
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                        >
+                          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                          <span>Confident</span>
+                          <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextGreen}d)</span>
+                        </button>
+                      </div>
+
+                      <div class="font-mono tabular-nums text-[11px] text-zinc-500 flex items-center gap-3">
+                        <span>Reviews: <strong class="text-zinc-300 font-medium">${rec.reviewCount}</strong></span>
+                        ${rec.lastRevised ? `<span>Last: <strong class="text-zinc-300 font-medium">${rec.lastRevised}</strong></span>` : ''}
+                        ${rec.nextReview ? `<span>Next: <strong class="text-zinc-300 font-medium">${rec.nextReview}</strong></span>` : ''}
+                      </div>
+                    </div>
+
+                    <!-- AQA High-Yield Exam Tip Callout -->
+                    <div class="bg-[#09090b] border border-[#1f222a] rounded-lg p-3 flex items-start gap-2.5">
+                      <div class="mt-0.5 text-emerald-400 shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                      </div>
+                      <div class="space-y-0.5">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                          AQA 8462 High-Yield Exam Tip
+                        </div>
+                        <p class="text-xs text-zinc-300 leading-relaxed">
+                          ${escapeHTML(topic.keyTip)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Personal Mistake & Exam Notes -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <label for="notes-${topic.id}" class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                          Personal Mistake &amp; Recall Notes
+                        </label>
+                        <span id="saved-indicator-${topic.id}" class="font-mono text-[10px] text-emerald-400 opacity-0 transition-opacity">
+                          Saved
+                        </span>
+                      </div>
+                      <textarea
+                        id="notes-${topic.id}"
+                        data-action="edit-notes"
+                        data-topic-id="${topic.id}"
+                        rows="2"
+                        placeholder="Log past paper mistakes, tricky equations, or mark-scheme keywords here..."
+                        class="w-full bg-[#09090b] border border-[#1f222a] focus:border-zinc-500 focus:outline-none rounded-lg p-2.5 text-xs text-zinc-200 placeholder-zinc-600 resize-y leading-relaxed"
+                      >${escapeHTML(rec.notes)}</textarea>
+                    </div>
+                  </div>
+                `
+                    : ''
+                }
+              </div>
+            `;
+          }).join('');
+        }
+
+        htmlParts.push(`
+          <article class="bg-[#0f1115] border border-[#1f222a] rounded-xl overflow-hidden">
+            <!-- Strand Header -->
+            <button
+              type="button"
+              data-action="toggle-strand"
+              data-strand-id="${strand.id}"
+              class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#14171d]/50 transition-colors cursor-pointer"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="font-mono tabular-nums text-xs font-semibold w-6 h-6 rounded-md bg-[#14171d] border border-[#1f222a] text-zinc-300 flex items-center justify-center shrink-0">
+                  ${strand.id}
+                </span>
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-base font-semibold text-zinc-100 truncate">
+                    ${escapeHTML(strand.title)}
+                  </h2>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="font-mono tabular-nums text-[11px] px-2 py-0.5 rounded bg-[#14171d] border border-[#1f222a] text-zinc-400">
+                  ${paperShort}
+                </span>
+                <span class="font-mono tabular-nums text-xs text-zinc-400">
+                  <strong class="text-zinc-200 font-semibold">${completedInStrand}</strong>/${totalInStrand}
+                </span>
+                <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" class="w-4 h-4 text-zinc-500"></i>
+              </div>
+            </button>
+
+            <!-- Strand Topic Rows -->
+            <div>
+              ${rowsHTML}
+            </div>
+          </article>
+        `);
+      }
+
+      if (visibleStrandsCount === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        container.innerHTML = htmlParts.join('');
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderStrands();
+      if (!document.getElementById('focus-modal').classList.contains('hidden')) {
+        renderFocusQueue();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * FOCUS QUEUE MODAL LOGIC
+     * ============================================================================
+     */
+    function buildFocusQueueList() {
+      const candidates = SYLLABUS_DATA.filter(topic => {
+        if (!matchesGradePaper(topic, fqGradePaper)) return false;
+        const rec = getTopicRecord(topic.id);
+        if (fqMode === 'due') {
+          // Include due/overdue topics OR unrated new topics if user wants to keep studying
+          return isTopicDue(rec) || (!rec.nextReview && !rec.completed);
+        } else {
+          // Weakest RAG mode: Red or Amber topics
+          return rec.rag === 'red' || rec.rag === 'amber';
+        }
+      });
+
+      if (fqMode === 'due') {
+        // Sort: Overdue first (most negative diffDays), then Due Today (diffDays === 0), then New (null)
+        candidates.sort((a, b) => {
+          const recA = getTopicRecord(a.id);
+          const recB = getTopicRecord(b.id);
+          const diffA = recA.nextReview ? diffDaysFromToday(recA.nextReview) : 9999;
+          const diffB = recB.nextReview ? diffDaysFromToday(recB.nextReview) : 9999;
+          if (diffA !== diffB) return diffA - diffB;
+          return a.code.localeCompare(b.code, undefined, { numeric: true });
+        });
+      } else {
+        // Weakest RAG: Red first, then Amber; within same RAG, earliest nextReview first
+        candidates.sort((a, b) => {
+          const recA = getTopicRecord(a.id);
+          const recB = getTopicRecord(b.id);
+          const rankA = recA.rag === 'red' ? 0 : 1;
+          const rankB = recB.rag === 'red' ? 0 : 1;
+          if (rankA !== rankB) return rankA - rankB;
+          const diffA = recA.nextReview ? diffDaysFromToday(recA.nextReview) : 0;
+          const diffB = recB.nextReview ? diffDaysFromToday(recB.nextReview) : 0;
+          return diffA - diffB;
+        });
+      }
+
+      return candidates;
+    }
+
+    function renderFocusQueue() {
+      const btnDue = document.getElementById('fq-mode-due');
+      const btnWeak = document.getElementById('fq-mode-weak');
+
+      if (fqMode === 'due') {
+        btnDue.className = 'px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 text-zinc-950 transition-colors cursor-pointer';
+        btnWeak.className = 'px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer';
+      } else {
+        btnWeak.className = 'px-3 py-1 rounded-md text-xs font-medium bg-zinc-100 text-zinc-950 transition-colors cursor-pointer';
+        btnDue.className = 'px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer';
+      }
+
+      const queue = buildFocusQueueList();
+      document.getElementById('fq-queue-count').textContent = `${queue.length} in queue`;
+
+      const body = document.getElementById('fq-body');
+      const footer = document.getElementById('fq-footer');
+      const ratingContainer = document.getElementById('fq-rating-buttons');
+
+      if (queue.length === 0) {
+        fqCurrentTopicId = null;
+        footer.classList.add('hidden');
+        body.innerHTML = `
+          <div class="py-10 text-center space-y-3">
+            <div class="w-11 h-11 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-sm font-semibold text-zinc-100">Queue Clear!</h3>
+              <p class="text-xs text-zinc-400 max-w-sm mx-auto">
+                ${
+                  fqMode === 'due'
+                    ? 'No overdue, due, or unstarted topics match this filter right now.'
+                    : 'No Red or Amber topics found for this filter. Great work!'
+                }
+              </p>
+            </div>
+          </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+
+      footer.classList.remove('hidden');
+
+      // Pick active topic (keep current if still in queue and not skipped, otherwise first unskipped)
+      let currentTopic = queue.find(t => t.id === fqCurrentTopicId && !fqSkippedIds.has(t.id));
+      if (!currentTopic) {
+        currentTopic = queue.find(t => !fqSkippedIds.has(t.id));
+      }
+      if (!currentTopic) {
+        fqSkippedIds.clear();
+        currentTopic = queue[0];
+      }
+      fqCurrentTopicId = currentTopic.id;
+
+      const rec = getTopicRecord(currentTopic.id);
+      const duePill = getDuePillInfo(rec);
+      const nextRed = computeNextInterval(rec, 'red');
+      const nextAmber = computeNextInterval(rec, 'amber');
+      const nextGreen = computeNextInterval(rec, 'green');
+
+      const ragBadge = rec.rag
+        ? rec.rag === 'red'
+          ? '<span class="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>HARD</span>'
+          : rec.rag === 'amber'
+          ? '<span class="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>OKAY</span>'
+          : '<span class="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>CONFIDENT</span>'
+        : '<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">UNRATED</span>';
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <!-- Topic Metadata Badges -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#14171d] border border-[#1f222a] text-zinc-400">
+                ${currentTopic.paper} • Strand ${currentTopic.strandId}
+              </span>
+              <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${getGradeBadgeClasses(currentTopic.grade)}">
+                ${currentTopic.grade}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${ragBadge}
+              <span class="font-mono tabular-nums text-[11px] font-medium px-2 py-0.5 rounded border ${duePill.classes}">
+                ${duePill.text}
+              </span>
+            </div>
+          </div>
+
+          <!-- Topic Title -->
+          <div class="space-y-1">
+            <div class="text-xs font-mono text-zinc-500">Topic ${currentTopic.code} — ${escapeHTML(currentTopic.strandTitle)}</div>
+            <h3 class="text-base sm:text-lg font-semibold text-zinc-100 leading-snug">
+              ${escapeHTML(currentTopic.title)}
+            </h3>
+          </div>
+
+          <!-- High-Yield Exam Tip -->
+          <div class="bg-[#14171d] border border-[#1f222a] rounded-xl p-3.5 flex items-start gap-2.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+            <div class="space-y-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">AQA 8462 Examiner Tip</div>
+              <p class="text-xs text-zinc-300 leading-relaxed">${escapeHTML(currentTopic.keyTip)}</p>
+            </div>
+          </div>
+
+          <!-- Inline Mistake Notes -->
+          <div class="space-y-1.5">
+            <label for="fq-notes-textarea" class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+              Your Mistake &amp; Recall Notes
+            </label>
+            <textarea
+              id="fq-notes-textarea"
+              rows="2"
+              placeholder="Add personal recall notes or common errors..."
+              class="w-full bg-[#09090b] border border-[#1f222a] focus:border-zinc-500 focus:outline-none rounded-lg p-2.5 text-xs text-zinc-200 placeholder-zinc-600 resize-y"
+            >${escapeHTML(rec.notes)}</textarea>
+          </div>
+        </div>
+      `;
+
+      // Bind inline notes textarea in Focus Queue
+      const fqTextarea = document.getElementById('fq-notes-textarea');
+      if (fqTextarea) {
+        fqTextarea.addEventListener('input', (e) => {
+          updateTopicNotes(currentTopic.id, e.target.value);
+          // Sync with list drawer textarea if open
+          const listTa = document.getElementById(`notes-${currentTopic.id}`);
+          if (listTa) listTa.value = e.target.value;
+        });
+      }
+
+      // Rating buttons
+      ratingContainer.innerHTML = `
+        <button
+          type="button"
+          data-fq-rate="red"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 transition-colors cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span>Hard</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextRed}d)</span>
+        </button>
+        <button
+          type="button"
+          data-fq-rate="amber"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition-colors cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>Okay</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextAmber}d)</span>
+        </button>
+        <button
+          type="button"
+          data-fq-rate="green"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Confident</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextGreen}d)</span>
+        </button>
+      `;
+
+      ratingContainer.querySelectorAll('[data-fq-rate]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rating = btn.getAttribute('data-fq-rate');
+          const ratedId = fqCurrentTopicId;
+          fqSkippedIds.delete(ratedId);
+          fqCurrentTopicId = null; // allow advancing to next item
+          rateTopic(ratedId, rating);
+        });
+      });
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function openFocusModal() {
+      fqSkippedIds.clear();
+      fqCurrentTopicId = null;
+      document.getElementById('focus-modal').classList.remove('hidden');
+      renderFocusQueue();
+    }
+
+    function closeFocusModal() {
+      document.getElementById('focus-modal').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * CUSTOM CONFIRMATION MODAL (No native alert/confirm)
+     * ============================================================================
+     */
+    let confirmCallback = null;
+
+    function showCustomModal({ title, message, confirmLabel = 'Confirm', showCancel = true, tone = 'danger', onConfirm = null }) {
+      const modal = document.getElementById('confirm-modal');
+      const iconWrap = document.getElementById('confirm-icon-wrap');
+      const iconEl = document.getElementById('confirm-icon');
+      const titleEl = document.getElementById('confirm-title');
+      const msgEl = document.getElementById('confirm-message');
+      const btnCancel = document.getElementById('confirm-btn-cancel');
+      const btnOk = document.getElementById('confirm-btn-ok');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      btnOk.textContent = confirmLabel;
+
+      if (showCancel) {
+        btnCancel.classList.remove('hidden');
+      } else {
+        btnCancel.classList.add('hidden');
+      }
+
+      if (tone === 'success') {
+        iconWrap.className = 'w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400';
+        iconEl.setAttribute('data-lucide', 'check-circle-2');
+        btnOk.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 border border-emerald-500/40 hover:bg-emerald-500/30 text-emerald-200 transition-colors cursor-pointer';
+      } else {
+        iconWrap.className = 'w-9 h-9 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center shrink-0 text-rose-400';
+        iconEl.setAttribute('data-lucide', 'alert-triangle');
+        btnOk.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 border border-rose-500/40 hover:bg-rose-500/30 text-rose-200 transition-colors cursor-pointer';
+      }
+
+      confirmCallback = onConfirm;
+      modal.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function hideCustomModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    /**
+     * ============================================================================
+     * EXPORT / IMPORT / RESET HANDLERS
+     * ============================================================================
+     */
+    function exportJSON() {
+      const payload = {
+        app: 'GCSE Triple Chemistry AQA 8462 Tracker',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aqa-triple-chemistry-8462-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = parsed.data && parsed.data.topics ? parsed.data : parsed;
+          if (!incoming || typeof incoming.topics !== 'object') {
+            throw new Error('Invalid JSON backup structure.');
+          }
+          appState.topics = incoming.topics;
+          if (incoming.ui) {
+            appState.ui = {
+              howToUseOpen: incoming.ui.howToUseOpen !== undefined ? incoming.ui.howToUseOpen : true,
+              collapsedStrands: incoming.ui.collapsedStrands || {}
+            };
+          }
+          saveState();
+          renderAll();
+          showCustomModal({
+            title: 'Backup Restored',
+            message: 'Your GCSE Triple Chemistry revision progress and mistake notes have been imported successfully.',
+            confirmLabel: 'Done',
+            showCancel: false,
+            tone: 'success'
+          });
+        } catch (err) {
+          showCustomModal({
+            title: 'Import Failed',
+            message: 'The selected file is not a valid GCSE Triple Chemistry JSON backup.',
+            confirmLabel: 'Close',
+            showCancel: false,
+            tone: 'danger'
+          });
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS & INITIALISATION
+     * ============================================================================
+     */
+    function bindEvents() {
+      // Header buttons
+      document.getElementById('btn-focus-queue').addEventListener('click', openFocusModal);
+
+      document.getElementById('btn-toggle-guide').addEventListener('click', () => {
+        appState.ui.howToUseOpen = !appState.ui.howToUseOpen;
+        saveState();
+        renderDashboard();
+      });
+
+      document.getElementById('btn-close-guide').addEventListener('click', () => {
+        appState.ui.howToUseOpen = false;
+        saveState();
+        renderDashboard();
+      });
+
+      document.getElementById('btn-export').addEventListener('click', exportJSON);
+
+      const fileInput = document.getElementById('file-import-input');
+      document.getElementById('btn-import').addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleImportFile(e.target.files[0]);
+        }
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        showCustomModal({
+          title: 'Reset All Progress?',
+          message: 'This will permanently clear all completed checkboxes, RAG ratings, spaced-repetition intervals, and personal mistake notes.',
+          confirmLabel: 'Reset Everything',
+          showCancel: true,
+          tone: 'danger',
+          onConfirm: () => {
+            appState.topics = {};
+            expandedDrawers = {};
+            saveState();
+            renderAll();
+          }
+        });
+      });
+
+      // Custom Confirmation Modal buttons
+      document.getElementById('confirm-btn-cancel').addEventListener('click', hideCustomModal);
+      document.getElementById('confirm-btn-ok').addEventListener('click', () => {
+        const cb = confirmCallback;
+        hideCustomModal();
+        if (typeof cb === 'function') cb();
+      });
+      document.getElementById('confirm-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirm-modal') hideCustomModal();
+      });
+
+      // Dashboard Due Today Badge
+      document.getElementById('btn-due-today-badge').addEventListener('click', () => {
+        activeFilter = activeFilter === 'due' ? 'all' : 'due';
+        renderAll();
+      });
+
+      // Status Filter Pills
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter');
+          renderAll();
+        });
+      });
+
+      // Search Input
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        if (searchQuery.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+        renderStrands();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderStrands();
+      });
+
+      // Grade/Paper & Strand Dropdowns
+      document.getElementById('filter-grade-paper').addEventListener('change', (e) => {
+        gradePaperFilter = e.target.value;
+        renderStrands();
+      });
+
+      document.getElementById('filter-strand').addEventListener('change', (e) => {
+        strandFilter = e.target.value;
+        renderStrands();
+      });
+
+      // Collapse / Expand All Strands
+      document.getElementById('btn-toggle-all-strands').addEventListener('click', () => {
+        const allIds = [1, 2, 3, 4, 5, 6];
+        const anyExpanded = allIds.some(id => !appState.ui.collapsedStrands[id]);
+        allIds.forEach(id => {
+          appState.ui.collapsedStrands[id] = anyExpanded;
+        });
+        saveState();
+        renderAll();
+      });
+
+      // Empty State Reset Filters
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        activeFilter = 'all';
+        searchQuery = '';
+        gradePaperFilter = 'all';
+        strandFilter = 'all';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        document.getElementById('filter-grade-paper').value = 'all';
+        document.getElementById('filter-strand').value = 'all';
+        renderAll();
+      });
+
+      // Delegated events inside Strands Container
+      const strandsContainer = document.getElementById('strands-container');
+      strandsContainer.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        const action = target.getAttribute('data-action');
+        const topicId = target.getAttribute('data-topic-id');
+
+        if (action === 'toggle-strand') {
+          const strandId = target.getAttribute('data-strand-id');
+          appState.ui.collapsedStrands[strandId] = !appState.ui.collapsedStrands[strandId];
+          saveState();
+          renderAll();
+        } else if (action === 'toggle-check') {
+          e.stopPropagation();
+          toggleTopicCompleted(topicId);
+        } else if (action === 'rate-rag') {
+          e.stopPropagation();
+          const rating = target.getAttribute('data-rag');
+          rateTopic(topicId, rating);
+        } else if (action === 'toggle-drawer') {
+          expandedDrawers[topicId] = !expandedDrawers[topicId];
+          renderStrands();
+        }
+      });
+
+      // Delegated textarea notes auto-save
+      let saveTimers = {};
+      strandsContainer.addEventListener('input', (e) => {
+        const target = e.target.closest('[data-action="edit-notes"]');
+        if (!target) return;
+        const topicId = target.getAttribute('data-topic-id');
+        updateTopicNotes(topicId, target.value);
+
+        const indicator = document.getElementById(`saved-indicator-${topicId}`);
+        if (indicator) {
+          indicator.classList.remove('opacity-0');
+          clearTimeout(saveTimers[topicId]);
+          saveTimers[topicId] = setTimeout(() => {
+            indicator.classList.add('opacity-0');
+          }, 1200);
+        }
+      });
+
+      // Focus Queue Modal controls
+      document.getElementById('btn-close-focus').addEventListener('click', closeFocusModal);
+      document.getElementById('focus-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'focus-modal') closeFocusModal();
+      });
+
+      document.getElementById('fq-mode-due').addEventListener('click', () => {
+        fqMode = 'due';
+        fqSkippedIds.clear();
+        fqCurrentTopicId = null;
+        renderFocusQueue();
+      });
+
+      document.getElementById('fq-mode-weak').addEventListener('click', () => {
+        fqMode = 'weak';
+        fqSkippedIds.clear();
+        fqCurrentTopicId = null;
+        renderFocusQueue();
+      });
+
+      document.getElementById('fq-filter-select').addEventListener('change', (e) => {
+        fqGradePaper = e.target.value;
+        fqSkippedIds.clear();
+        fqCurrentTopicId = null;
+        renderFocusQueue();
+      });
+
+      document.getElementById('fq-btn-next').addEventListener('click', () => {
+        if (fqCurrentTopicId) {
+          fqSkippedIds.add(fqCurrentTopicId);
+        }
+        renderFocusQueue();
+      });
+
+      document.getElementById('fq-btn-open-list').addEventListener('click', () => {
+        if (!fqCurrentTopicId) return;
+        const targetTopic = SYLLABUS_DATA.find(t => t.id === fqCurrentTopicId);
+        if (!targetTopic) return;
+
+        // Reset main list filters so the topic is guaranteed visible
+        activeFilter = 'all';
+        searchQuery = '';
+        gradePaperFilter = 'all';
+        strandFilter = 'all';
+        document.getElementById('search-input').value = '';
+        document.getElementById('btn-clear-search').classList.add('hidden');
+        document.getElementById('filter-grade-paper').value = 'all';
+        document.getElementById('filter-strand').value = 'all';
+
+        // Expand strand and topic drawer
+        appState.ui.collapsedStrands[targetTopic.strandId] = false;
+        expandedDrawers[targetTopic.id] = true;
+        saveState();
+
+        closeFocusModal();
+        renderAll();
+
+        // Scroll smoothly and highlight
+        setTimeout(() => {
+          const rowEl = document.getElementById(`topic-block-${targetTopic.id}`);
+          if (rowEl) {
+            rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            rowEl.classList.add('row-flash');
+            setTimeout(() => rowEl.classList.remove('row-flash'), 1900);
+          }
+        }, 60);
+      });
+
+      // Keyboard Escape to close modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
+            hideCustomModal();
+          } else if (!document.getElementById('focus-modal').classList.contains('hidden')) {
+            closeFocusModal();
+          }
+        }
+      });
+    }
+
+    // Boot application
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
